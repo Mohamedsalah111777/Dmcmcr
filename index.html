@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تنظيم شيفتات وإجازات DMC MCR</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+  body { background: #f0f2f5; color: #1f2937; margin: 0; padding: 12px; }
+  .container { max-width: 960px; margin: 0 auto; }
+  .header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; padding: 18px; border-radius: 14px; text-align: center; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(37,99,235,0.2); }
+  .header h1 { margin: 0 0 6px; font-size: 1.35rem; }
+  .header p { margin: 0 0 10px; font-size: 0.88rem; opacity: 0.9; }
+  .sched-open-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.45); padding: 7px 14px; border-radius: 9px; font-size: 0.85rem; font-weight: bold; cursor: pointer; }
+  .sched-open-btn:hover { background: rgba(255,255,255,0.28); }
+  .next-card { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 14px; margin-bottom: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+  .next-title { font-size: 0.85rem; color: #92400e; font-weight: bold; }
+  .next-name { font-size: 1.3rem; font-weight: bold; color: #b45309; }
+  .next-sub { font-size: 0.8rem; color: #78350f; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
+  .card-hdr h2 { margin: 0; font-size: 1.05rem; color: #1e3a8a; }
+  select, input[type="date"], input[type="password"] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 650px; }
+  th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; vertical-align: top; }
+  th { background: #f8fafc; color: #334155; font-weight: bold; }
+</style>
+<style>
+  .rank-badge { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; font-weight: bold; font-size: 0.82rem; }
+  .rank-1 { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
+  .rank-other { background: #e2e8f0; color: #475569; }
+  .hrs-pill { background: #dbeafe; color: #1e40af; font-weight: bold; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+  .leave-count { font-weight: bold; font-size: 1rem; display: block; margin-bottom: 4px; }
+  .annual-c { color: #047857; }
+  .sick-c { color: #b91c1c; }
+  .dates-box { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+  .date-tag { font-size: 0.75rem; padding: 2px 6px; border-radius: 5px; font-family: monospace; direction: ltr; }
+  .date-annual { background: #d1fae5; color: #065f46; }
+  .date-sick { background: #fee2e2; color: #991b1b; }
+  .btn-primary { background: #2563eb; color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; width: 100%; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .auth-box { display: none; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; padding: 16px; margin-bottom: 14px; text-align: center; }
+  .auth-box h3 { margin: 0 0 10px; color: #1e3a8a; font-size: 1rem; }
+  .auth-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .btn-ok { background: #16a34a; color: #fff; border: none; padding: 9px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  .btn-cancel { background: #64748b; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; cursor: pointer; }
+  .form-box { display: none; background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; color: #334155; }
+  .field select, .field input { width: 100%; }
+  .shift-card { background: #fff; border: 1px solid #cbd5e1; border-right: 4px solid #2563eb; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .shift-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-weight: bold; color: #1e3a8a; }
+  .cov-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cov-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 11px; font-size: 0.85rem; cursor: pointer; font-weight: bold; color: #334155; }
+  .cov-btn.selected { background: #16a34a; color: #fff; border-color: #15803d; }
+  .log-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 8px; background: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .log-main { font-size: 0.92rem; line-height: 1.5; }
+  .log-meta { font-size: 0.78rem; color: #64748b; }
+  .badge-type { padding: 2px 7px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; }
+  .b-annual { background: #d1fae5; color: #065f46; }
+  .b-sick { background: #fee2e2; color: #991b1b; }
+  .log-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .btn-edit { background: #f59e0b; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
+  .btn-del { background: #ef4444; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
+  .btn-wa { background: #25d366; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
+  .wa-notify-box { display: none; background: #ecfdf5; border: 2px solid #10b981; border-radius: 12px; padding: 14px; margin-bottom: 14px; text-align: center; }
+  .wa-notify-title { font-weight: bold; color: #065f46; margin-bottom: 8px; font-size: 0.95rem; }
+  .wa-notify-actions { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .btn-wa-lg { background: #25d366; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+  .locked-tag { font-size: 0.8rem; color: #64748b; background: #f1f5f9; padding: 4px 8px; border-radius: 6px; }
+  .status-bar { text-align: center; font-size: 0.8rem; color: #64748b; margin-bottom: 8px; }
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.75); z-index: 999; align-items: center; justify-content: center; padding: 12px; }
+  .modal-card { background: #fff; border-radius: 14px; max-width: 540px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+  .modal-hdr { background: #1e3a8a; color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .modal-hdr h3 { margin: 0; font-size: 1.02rem; }
+  .modal-close { background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+  .modal-body { padding: 14px; overflow-y: auto; }
+  .day-box { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-bottom: 9px; background: #f8fafc; }
+  .day-box.today { border: 2px solid #2563eb; background: #eff6ff; }
+  .day-hdr { font-weight: bold; color: #1e3a8a; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .sh-line { display: flex; justify-content: space-between; font-size: 0.88rem; padding: 4px 0; border-top: 1px dashed #cbd5e1; }
+  .sh-line:first-of-type { border-top: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📅 نظام تنظيم شيفتات وإجازات DMC MCR</h1>
+    <p>متابعة ساعات التغطية التراكمية والإجازات السنوية والمرضية</p>
+    <button type="button" class="sched-open-btn" onclick="openFullSchedule()">📅 عرض الجدول الأسبوعي الكامل</button>
+  </div>
+
+  <div id="sync-status" class="status-bar">⏳ جاري الاتصال بقاعدة البيانات...</div>
+
+  <div class="next-card">
+    <div class="next-title">⭐ صاحب الدور القادم للتغطية (الأقل ساعات)</div>
+    <div id="next-person" class="next-name">جاري التحميل...</div>
+    <div id="next-person-sub" class="next-sub"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <h2>📊 جدول الترتيب والأرصدة والإجازات</h2>
+      <div>
+        <label for="year-select" style="font-size:0.85rem;font-weight:bold;">السنة: </label>
+        <select id="year-select" onchange="renderAll()"></select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>الأولوية</th>
+            <th>الاسم</th>
+            <th>ساعات التغطية (تراكمي)</th>
+            <th>الإجازات السنوية (للسنة)</th>
+            <th>الإجازات المرضية (للسنة)</th>
+          </tr>
+        </thead>
+        <tbody id="summary-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 14px;">
+    <button id="open-auth-btn" class="btn-primary" onclick="openAuth()">+ تسجيل إجازة جديدة</button>
+  </div>
+
+  <div id="wa-notify-box" class="wa-notify-box">
+    <div id="wa-notify-title" class="wa-notify-title">✅ تم حفظ واعتماد البيانات بنجاح!</div>
+    <div class="wa-notify-actions">
+      <button type="button" class="btn-wa-lg" onclick="shareLastSavedWhatsApp()">📲 إرسال إشعار الإجازة على واتساب</button>
+      <button type="button" class="btn-cancel" onclick="closeWaNotify()">إغلاق</button>
+    </div>
+  </div>
+
+  <div id="auth-box" class="auth-box">
+    <h3>🔒 أدخل كلمة المرور للمتابعة</h3>
+    <div class="auth-row">
+      <input type="password" id="pass-input" placeholder="كلمة المرور" onkeyup="if(event.key==='Enter') checkPass()">
+      <button class="btn-ok" onclick="checkPass()">دخول</button>
+      <button class="btn-cancel" onclick="closeAllForms()">إلغاء</button>
+    </div>
+  </div>
+
+  <div id="form-box" class="form-box">
+    <h3 id="form-title" style="margin:0 0 12px; color:#1e3a8a;">📝 تسجيل إجازة جديدة</h3>
+    <div class="form-grid">
+      <div class="field">
+        <label>اسم الموظف (صاحب الإجازة)</label>
+        <select id="emp-select" onchange="findEmpShifts()"></select>
+      </div>
+      <div class="field">
+        <label>نوع الإجازة</label>
+        <select id="type-select">
+          <option value="سنوي">سنوي</option>
+          <option value="مرضي">مرضي</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>من تاريخ (بداية الإجازة)</label>
+        <input type="date" id="start-date" onchange="syncEndDate(); findEmpShifts()">
+      </div>
+      <div class="field">
+        <label>إلى تاريخ (نهاية الإجازة)</label>
+        <input type="date" id="end-date" onchange="findEmpShifts()">
+      </div>
+    </div>
+
+    <div id="shifts-container"></div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn-ok" style="flex:1; padding:11px;" onclick="saveRecords()">💾 حفظ واعتماد</button>
+      <button class="btn-cancel" onclick="closeAllForms()">إلغاء</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr">
+      <h2>📜 سجل الإجازات والتغطيات</h2>
+    </div>
+    <div id="logs-container"></div>
+  </div>
+</div>
+
+<div id="sched-modal" class="modal-bg" onclick="if(event.target===this) closeFullSchedule()">
+  <div class="modal-card">
+    <div class="modal-hdr">
+      <h3>📅 الجدول الأسبوعي الكامل — DMC MCR</h3>
+      <button class="modal-close" onclick="closeFullSchedule()">✕</button>
+    </div>
+    <div class="modal-body" id="sched-modal-body"></div>
+  </div>
+</div>
+<script>
+const DB_URL = "https://" + "dmc-mcr-default-rtdb" + ".firebaseio.com";
+const PASS = "dmcmcr12345";
+const EMPLOYEES = new Array("إسلام", "الشيخ", "شهاب", "صيام", "ماجد");
+const BASE_HOURS = {
+  "إسلام": 0, "الشيخ": 0, "شهاب": 0, "صيام": 0, "ماجد": 0
+};
+const DAY_NAMES = new Array("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت");
+const DAYS_ORDER = new Array(5, 6, 0, 1, 2, 3, 4);
+
+const SCHEDULE = {
+  5: new Array(
+    { id: "dm_fri1", label: "12:00 ص - 8:00 ص", owner: "إسلام", hours: 8 },
+    { id: "dm_fri2", label: "8:00 ص - 8:00 م", owner: "الشيخ", hours: 12 },
+    { id: "dm_fri3", label: "8:00 م - 12:00 ص", owner: "إسلام", hours: 4 }
+  ),
+  6: new Array(
+    { id: "dm_sat1", label: "12:00 ص - 12:00 م", owner: "إسلام", hours: 12 },
+    { id: "dm_sat2", label: "12:00 م - 8:00 م", owner: "شهاب", hours: 8 },
+    { id: "dm_sat3", label: "8:00 م - 12:00 ص", owner: "الشيخ", hours: 4 }
+  ),
+  0: new Array(
+    { id: "dm_sun1", label: "12:00 ص - 8:00 ص", owner: "الشيخ", hours: 8 },
+    { id: "dm_sun2", label: "8:00 ص - 12:00 م", owner: "شهاب", hours: 4 },
+    { id: "dm_sun3", label: "12:00 م - 4:00 م", owner: "صيام", hours: 4 },
+    { id: "dm_sun4", label: "4:00 م - 8:00 م", owner: "ماجد", hours: 4 },
+    { id: "dm_sun5", label: "8:00 م - 12:00 ص", owner: "الشيخ", hours: 4 }
+  ),
+  1: new Array(
+    { id: "dm_mon1", label: "12:00 ص - 8:00 ص", owner: "الشيخ", hours: 8 },
+    { id: "dm_mon2", label: "8:00 ص - 8:00 م", owner: "شهاب", hours: 12 },
+    { id: "dm_mon3", label: "8:00 م - 12:00 ص", owner: "صيام", hours: 4 }
+  ),
+  2: new Array(
+    { id: "dm_tue1", label: "12:00 ص - 8:00 ص", owner: "صيام", hours: 8 },
+    { id: "dm_tue2", label: "8:00 ص - 8:00 م", owner: "ماجد", hours: 12 },
+    { id: "dm_tue3", label: "8:00 م - 12:00 ص", owner: "شهاب", hours: 4 }
+  ),
+  3: new Array(
+    { id: "dm_wed1", label: "12:00 ص - 8:00 ص", owner: "شهاب", hours: 8 },
+    { id: "dm_wed2", label: "8:00 ص - 8:00 م", owner: "ماجد", hours: 12 },
+    { id: "dm_wed3", label: "8:00 م - 12:00 ص", owner: "إسلام", hours: 4 }
+  ),
+  4: new Array(
+    { id: "dm_thu1", label: "12:00 ص - 8:00 ص", owner: "إسلام", hours: 8 },
+    { id: "dm_thu2", label: "8:00 ص - 12:00 ص", owner: "صيام", hours: 16 }
+  )
+};
+let records = {};
+let editingKey = null;
+let pendingAction = null;
+let selectedCovers = {};
+let lastWhatsAppText = "";
+
+function buildWhatsAppMessage(emp, leaveType, shiftItems, isEdit = false) {
+  const pageUrl = window.location.origin + window.location.pathname;
+  const titleLine = isEdit
+    ? `✏️ *تعديل إجازة - مكان DMC MCR*`
+    : `📋 *إشعار تسجيل إجازة - مكان DMC MCR*`;
+  let msg = `${titleLine}\n`;
+  msg += `👤 *الموظف:* م/ ${emp} (${leaveType || "سنوي"})\n`;
+  msg += `✍️ *بواسطة:* ${emp}\n\n`;
+  shiftItems.forEach(item => {
+    const lbl = item.shiftLabel || item.label || "";
+    msg += `📅 *${item.dayName || ""} ${formatDisplayDate(item.date)}*\n`;
+    msg += `⏰ *الشيفت:* ${lbl} (${item.hours} س)\n`;
+    msg += `🔄 *البديل:* م/ ${item.coverBy}\n\n`;
+  });
+  msg += `🔗 *رابط المتابعة:*\n${pageUrl}`;
+  return msg;
+}
+
+function openWhatsAppWithText(text) {
+  const url = "https://wa.me" + encodeURIComponent(text);
+  window.open(url, "_blank");
+}
+
+function shareLastSavedWhatsApp() {
+  if (lastWhatsAppText) openWhatsAppWithText(lastWhatsAppText);
+}
+
+function shareRecordWhatsApp(key) {
+  const r = records[key];
+  if (!r) return;
+  const msg = buildWhatsAppMessage(r.employee, r.type || "سنوي", new Array(r), false);
+  openWhatsAppWithText(msg);
+}
+
+function closeWaNotify() {
+  document.getElementById("wa-notify-box").style.display = "none";
+}
+
+function parseDateStr(str) {
+  const parts = str.split("-").map(Number);
+  return new Date(parts.at(0), parts.at(1) - 1, parts.at(2));
+}
+
+function formatDateStr(dt) {
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, "0");
+  const d = String(dt.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function formatDisplayDate(str) {
+  const parts = str.split("-");
+  return `${parts.at(2)}-${parts.at(1)}-${parts.at(0)}`;
+}
+
+function openFullSchedule() {
+  const now = new Date();
+  const todayDow = now.getDay();
+  const diffToFri = (todayDow - 5 + 7) % 7;
+  const weekFri = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToFri);
+
+  let html = "";
+  DAYS_ORDER.forEach((dow, idx) => {
+    const dayDate = new Date(weekFri.getFullYear(), weekFri.getMonth(), weekFri.getDate() + idx);
+    const isToday = dow === todayDow;
+    const shifts = SCHEDULE[dow] || new Array();
+    const lines = shifts.map(sh => {
+      return `<div class="sh-line"><span>⏰ ${sh.label}</span><strong style="color:#16a34a;">م/ ${sh.owner}</strong></div>`;
+    }).join("");
+
+    html += `
+      <div class="day-box ${isToday ? "today" : ""}">
+        <div class="day-hdr">
+          <span>${DAY_NAMES.at(dow)} (${formatDisplayDate(formatDateStr(dayDate))})</span>
+          ${isToday ? '<span style="color:#2563eb;font-size:0.8rem;">اليوم</span>' : ""}
+        </div>
+        ${lines}
+      </div>
+    `;
+  });
+
+  document.getElementById("sched-modal-body").innerHTML = html;
+  document.getElementById("sched-modal").style.display = "flex";
+}
+
+function closeFullSchedule() {
+  document.getElementById("sched-modal").style.display = "none";
+}
+function getCumulativeHours() {
+  const totals = {};
+  EMPLOYEES.forEach(e => totals[e] = BASE_HOURS[e] || 0);
+  Object.values(records).forEach(r => {
+    if (r && r.coverBy && totals.hasOwnProperty(r.coverBy)) {
+      totals[r.coverBy] += Number(r.hours || 0);
+    }
+  });
+  return totals;
+}
+
+function initUI() {
+  const empSel = document.getElementById("emp-select");
+  empSel.innerHTML = EMPLOYEES.map(e => `<option value="${e}">${e}</option>`).join("");
+
+  const todayStr = formatDateStr(new Date());
+  document.getElementById("start-date").value = todayStr;
+  document.getElementById("end-date").value = todayStr;
+
+  loadData();
+}
+
+function loadData() {
+  fetch(`${DB_URL}/leaves.json`)
+    .then(res => res.json())
+    .then(data => {
+      records = data || {};
+      document.getElementById("sync-status").innerText = "🟢 متصل أونلاين — البيانات محدثة";
+      updateYearDropdown();
+      renderAll();
+    })
+    .catch(() => {
+      document.getElementById("sync-status").innerText = "🔴 تعذر الاتصال بقاعدة البيانات، تحقق من الإنترنت";
+    });
+}
+
+function updateYearDropdown() {
+  const sel = document.getElementById("year-select");
+  const curVal = sel.value || String(new Date().getFullYear());
+  const years = new Set(new Array(String(new Date().getFullYear())));
+  Object.values(records).forEach(r => {
+    if (r && r.date) years.add(r.date.split("-").at(0));
+  });
+  const sortedYears = Array.from(years).sort((a, b) => b - a);
+  sel.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join("");
+  if (years.has(curVal)) sel.value = curVal;
+}
+function renderAll() {
+  const selYear = document.getElementById("year-select").value || String(new Date().getFullYear());
+  const totals = getCumulativeHours();
+
+  const annualDates = {};
+  const sickDates = {};
+  EMPLOYEES.forEach(e => { annualDates[e] = new Array(); sickDates[e] = new Array(); });
+
+  const allList = Object.entries(records).map(entry => ({ key: entry.at(0), ...entry.at(1) }));
+  allList.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+  allList.forEach(r => {
+    if (!r.date || !r.employee) return;
+    if (r.date.startsWith(selYear)) {
+      if (r.type === "مرضي") {
+        if (sickDates[r.employee]) sickDates[r.employee].push(r.date);
+      } else {
+        if (annualDates[r.employee]) annualDates[r.employee].push(r.date);
+      }
+    }
+  });
+
+  const ranked = EMPLOYEES.slice().sort((a, b) => totals[a] - totals[b]);
+  const minHrs = totals[ranked.at(0)];
+  const nextGroup = ranked.filter(e => totals[e] === minHrs);
+  document.getElementById("next-person").innerText = nextGroup.join(" / ");
+  document.getElementById("next-person-sub").innerText = `الرصيد الحالي: ${minHrs} ساعة (الأقل في الفريق)`;
+
+  const tbody = document.getElementById("summary-body");
+  tbody.innerHTML = ranked.map((emp, idx) => {
+    const aList = annualDates[emp].sort();
+    const sList = sickDates[emp].sort();
+    const aTags = aList.map(d => `<span class="date-tag date-annual">${formatDisplayDate(d)}</span>`).join("");
+    const sTags = sList.map(d => `<span class="date-tag date-sick">${formatDisplayDate(d)}</span>`).join("");
+
+    return `
+      <tr>
+        <td><span class="rank-badge ${idx === 0 ? 'rank-1' : 'rank-other'}">${idx + 1}</span></td>
+        <td style="font-weight:bold;">${emp}</td>
+        <td><span class="hrs-pill">${totals[emp]} ساعة</span></td>
+        <td>
+          <span class="leave-count annual-c">${aList.length} أيام</span>
+          <div class="dates-box">${aTags}</div>
+        </td>
+        <td>
+          <span class="leave-count sick-c">${sList.length} أيام</span>
+          <div class="dates-box">${sTags}</div>
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  const todayStr = formatDateStr(new Date());
+  const logsDiv = document.getElementById("logs-container");
+  if (allList.length === 0) {
+    logsDiv.innerHTML = `<p style="text-align:center;color:#64748b;">لا توجد إجازات مسجلة حتى الآن.</p>`;
+    return;
+  }
+
+  logsDiv.innerHTML = allList.map(r => {
+    const isEditable = r.date >= todayStr;
+    const typeClass = r.type === "مرضي" ? "b-sick" : "b-annual";
+    return `
+      <div class="log-item">
+        <div class="log-main">
+          <span class="badge-type ${typeClass}">${r.type || "سنوي"}</span>
+          <strong>${r.employee}</strong> — يوم ${r.dayName || ""} (${formatDisplayDate(r.date)})<br>
+          الشيفت: <b>${r.shiftLabel}</b> (${r.hours} ساعات) | البديل: <strong style="color:#16a34a;">${r.coverBy}</strong>
+          <div class="log-meta">تم التسجيل بواسطة: ${r.createdBy || r.employee} • ${r.timestamp || ""}</div>
+        </div>
+        <div class="log-actions">
+          <button class="btn-wa" onclick="shareRecordWhatsApp('${r.key}')">📲 واتساب</button>
+          ${isEditable ? `
+            <button class="btn-edit" onclick="requestEdit('${r.key}')">✏️ تعديل</button>
+            <button class="btn-del" onclick="requestDelete('${r.key}')">🗑️ حذف</button>
+          ` : `<span class="locked-tag">🔒 مؤكدة</span>`}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function openAuth() {
+  pendingAction = { type: "create" };
+  editingKey = null;
+  closeWaNotify();
+  document.getElementById("auth-box").style.display = "block";
+  document.getElementById("form-box").style.display = "none";
+  document.getElementById("pass-input").value = "";
+  document.getElementById("pass-input").focus();
+}
+
+function requestEdit(key) {
+  pendingAction = { type: "edit", key };
+  closeWaNotify();
+  document.getElementById("auth-box").style.display = "block";
+  document.getElementById("form-box").style.display = "none";
+  document.getElementById("pass-input").value = "";
+  document.getElementById("pass-input").focus();
+}
+
+function requestDelete(key) {
+  pendingAction = { type: "delete", key };
+  document.getElementById("auth-box").style.display = "block";
+  document.getElementById("form-box").style.display = "none";
+  document.getElementById("pass-input").value = "";
+  document.getElementById("pass-input").focus();
+}
+
+function checkPass() {
+  const val = document.getElementById("pass-input").value.trim();
+  if (val !== PASS) {
+    alert("❌ كلمة المرور غير صحيحة!");
+    return;
+  }
+  document.getElementById("auth-box").style.display = "none";
+
+  if (pendingAction.type === "create") {
+    editingKey = null;
+    document.getElementById("form-title").innerText = "📝 تسجيل إجازة جديدة";
+    document.getElementById("end-date").disabled = false;
+    document.getElementById("form-box").style.display = "block";
+    findEmpShifts();
+  } else if (pendingAction.type === "edit") {
+    const rec = records[pendingAction.key];
+    if (!rec) return;
+    editingKey = pendingAction.key;
+    document.getElementById("form-title").innerText = "✏️ تعديل إجازة مسجلة";
+    document.getElementById("emp-select").value = rec.employee;
+    document.getElementById("type-select").value = rec.type || "سنوي";
+    document.getElementById("start-date").value = rec.date;
+    document.getElementById("end-date").value = rec.date;
+    document.getElementById("end-date").disabled = true;
+    document.getElementById("form-box").style.display = "block";
+    findEmpShifts(rec.coverBy);
+  } else if (pendingAction.type === "delete") {
+    if (confirm("هل أنت متأكد من حذف هذه الإجازة نهائياً؟")) {
+      fetch(`${DB_URL}/leaves/${pendingAction.key}.json`, { method: "DELETE" })
+        .then(() => loadData());
+    }
+  }
+}
+
+function closeAllForms() {
+  document.getElementById("auth-box").style.display = "none";
+  document.getElementById("form-box").style.display = "none";
+  editingKey = null;
+}
+
+function syncEndDate() {
+  const s = document.getElementById("start-date").value;
+  const e = document.getElementById("end-date").value;
+  if (!e || e < s) document.getElementById("end-date").value = s;
+}
+function findEmpShifts(preselectedCover) {
+  const emp = document.getElementById("emp-select").value;
+  const sStr = document.getElementById("start-date").value;
+  const eStr = document.getElementById("end-date").value;
+  const container = document.getElementById("shifts-container");
+  selectedCovers = {};
+
+  if (!sStr || !eStr || eStr < sStr) {
+    container.innerHTML = `<p style="color:#b91c1c;font-size:0.88rem;">⚠️ تأكد من اختيار تاريخ بداية ونهاية صحيحين.</p>`;
+    return;
+  }
+
+  const sDate = parseDateStr(sStr);
+  const eDate = parseDateStr(eStr);
+  const diffDays = Math.round((eDate - sDate) / (1000 * 60 * 60 * 24));
+  if (diffDays > 31) {
+    container.innerHTML = `<p style="color:#b91c1c;font-size:0.88rem;">⚠️ الحد الأقصى للفترة الواحدة هو 31 يوماً.</p>`;
+    return;
+  }
+
+  const totals = getCumulativeHours();
+  if (editingKey && records[editingKey] && records[editingKey].coverBy) {
+    totals[records[editingKey].coverBy] -= Number(records[editingKey].hours || 0);
+  }
+
+  const matchedShifts = new Array();
+  let cur = new Date(sDate);
+  while (cur <= eDate) {
+    const dayIdx = cur.getDay();
+    const dStr = formatDateStr(cur);
+    const dayShifts = SCHEDULE[dayIdx] || new Array();
+    dayShifts.forEach(sh => {
+      if (sh.owner === emp) {
+        matchedShifts.push({
+          uid: `${dStr}_${sh.id}`,
+          date: dStr,
+          dayName: DAY_NAMES.at(dayIdx),
+          shiftId: sh.id,
+          label: sh.label,
+          hours: sh.hours
+        });
+      }
+    });
+    cur.setDate(cur.getDate() + 1);
+  }
+
+  if (matchedShifts.length === 0) {
+    container.innerHTML = `<p style="background:#fef2f2;color:#991b1b;padding:10px;border-radius:8px;font-size:0.9rem;">لا توجد أي شيفتات مسجلة باسم <b>${emp}</b> خلال هذه الفترة.</p>`;
+    return;
+  }
+
+  const candidates = EMPLOYEES.filter(e => e !== emp).sort((a, b) => totals[a] - totals[b]);
+
+  container.innerHTML = matchedShifts.map(item => {
+    const defaultCov = preselectedCover && candidates.includes(preselectedCover) ? preselectedCover : candidates.at(0);
+    selectedCovers[item.uid] = { ...item, coverBy: defaultCov };
+
+    const btnsHtml = candidates.map(c => `
+      <button type="button" class="cov-btn ${c === defaultCov ? 'selected' : ''}"
+        onclick="selectCover('${item.uid}', '${c}', this)">
+        ${c} (${totals[c]} س)
+      </button>
+    `).join("");
+
+    return `
+      <div class="shift-card">
+        <div class="shift-hdr">
+          <span>📌 ${item.dayName} ${formatDisplayDate(item.date)} — ${item.label}</span>
+          <span>(${item.hours} ساعات)</span>
+        </div>
+        <div style="font-size:0.82rem;color:#475569;margin-bottom:6px;">اختر الموظف البديل (مرتبين من الأقل ساعات للأكثر):</div>
+        <div class="cov-btns" id="btns-${item.uid}">${btnsHtml}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function selectCover(uid, empName, btnEl) {
+  if (selectedCovers[uid]) selectedCovers[uid].coverBy = empName;
+  const parent = document.getElementById(`btns-${uid}`);
+  parent.querySelectorAll(".cov-btn").forEach(b => b.classList.remove("selected"));
+  btnEl.classList.add("selected");
+}
+
+function saveRecords() {
+  const items = Object.values(selectedCovers);
+  if (items.length === 0) {
+    alert("⚠️ لا توجد شيفتات محددة للحفظ.");
+    return;
+  }
+
+  const emp = document.getElementById("emp-select").value;
+  const leaveType = document.getElementById("type-select").value;
+  const nowStr = new Date().toLocaleString("ar-EG");
+
+  if (editingKey) {
+    const item = items.at(0);
+    const payload = {
+      employee: emp,
+      type: leaveType,
+      date: item.date,
+      dayName: item.dayName,
+      shiftId: item.shiftId,
+      shiftLabel: item.label,
+      hours: item.hours,
+      coverBy: item.coverBy,
+      createdBy: emp,
+      timestamp: `تعديل: ${nowStr}`
+    };
+    fetch(`${DB_URL}/leaves/${editingKey}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(() => {
+      lastWhatsAppText = buildWhatsAppMessage(emp, leaveType, new Array(payload), true);
+      document.getElementById("wa-notify-title").innerText = `✅ تم حفظ تعديل إجازة م/ ${emp} بنجاح!`;
+      document.getElementById("wa-notify-box").style.display = "block";
+      closeAllForms();
+      loadData();
+    });
+  } else {
+    const promises = items.map(item => {
+      const payload = {
+        employee: emp,
+        type: leaveType,
+        date: item.date,
+        dayName: item.dayName,
+        shiftId: item.shiftId,
+        shiftLabel: item.label,
+        hours: item.hours,
+        coverBy: item.coverBy,
+        createdBy: emp,
+        timestamp: nowStr
+      };
+      return fetch(`${DB_URL}/leaves.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    });
+
+    Promise.all(promises).then(() => {
+      lastWhatsAppText = buildWhatsAppMessage(emp, leaveType, items, false);
+      document.getElementById("wa-notify-title").innerText = `✅ تم تسجيل إجازة م/ ${emp} (${items.length} شيفت) بنجاح!`;
+      document.getElementById("wa-notify-box").style.display = "block";
+      closeAllForms();
+      loadData();
+    });
+  }
+}
+
+initUI();
+</script>
+</body>
+</html>
+
