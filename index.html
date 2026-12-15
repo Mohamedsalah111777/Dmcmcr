@@ -266,7 +266,7 @@ function buildWhatsAppMessage(emp, leaveType, shiftItems, isEdit = false) {
 }
 
 function openWhatsAppWithText(text) {
-  const url = "https://wa.me" + encodeURIComponent(text);
+    const url = "https://" + "wa.me/" + String.fromCharCode(63) + "text=" + encodeURIComponent(text);
   window.open(url, "_blank");
 }
 
