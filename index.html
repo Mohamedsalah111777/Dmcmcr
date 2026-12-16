@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تنظيم شيفتات وإجازات DMC MCR</title>
+<title>تنظيم شيفتات وإجازات وتبديلات DMC MCR</title>
 <style>
   * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
   body { background: #f0f2f5; color: #1f2937; margin: 0; padding: 12px; }
@@ -20,13 +20,13 @@
   .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
   .card-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid #e5e7eb; padding-bottom: 10px; }
   .card-hdr h2 { margin: 0; font-size: 1.05rem; color: #1e3a8a; }
-  select, input[type="date"], input[type="password"] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+  select, input[type="date"], input[type="password"], input[type="number"] { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; background: #fff; }
+</style>
+<style>
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; min-width: 650px; }
   th, td { padding: 10px 8px; text-align: center; border-bottom: 1px solid #e5e7eb; font-size: 0.9rem; vertical-align: top; }
   th { background: #f8fafc; color: #334155; font-weight: bold; }
-</style>
-<style>
   .rank-badge { display: inline-block; width: 24px; height: 24px; line-height: 24px; border-radius: 50%; font-weight: bold; font-size: 0.82rem; }
   .rank-1 { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
   .rank-other { background: #e2e8f0; color: #475569; }
@@ -38,8 +38,11 @@
   .date-tag { font-size: 0.75rem; padding: 2px 6px; border-radius: 5px; font-family: monospace; direction: ltr; }
   .date-annual { background: #d1fae5; color: #065f46; }
   .date-sick { background: #fee2e2; color: #991b1b; }
-  .btn-primary { background: #2563eb; color: #fff; border: none; padding: 12px 18px; border-radius: 10px; font-size: 1rem; font-weight: bold; cursor: pointer; width: 100%; }
+  .main-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .btn-primary { background: #2563eb; color: #fff; border: none; padding: 12px 14px; border-radius: 10px; font-size: 0.98rem; font-weight: bold; cursor: pointer; }
   .btn-primary:hover { background: #1d4ed8; }
+  .btn-swap-main { background: #0d9488; color: #fff; border: none; padding: 12px 14px; border-radius: 10px; font-size: 0.98rem; font-weight: bold; cursor: pointer; }
+  .btn-swap-main:hover { background: #0f766e; }
   .auth-box { display: none; background: #eff6ff; border: 2px solid #93c5fd; border-radius: 12px; padding: 16px; margin-bottom: 14px; text-align: center; }
   .auth-box h3 { margin: 0 0 10px; color: #1e3a8a; font-size: 1rem; }
   .auth-row { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
@@ -51,15 +54,23 @@
   .field select, .field input { width: 100%; }
   .shift-card { background: #fff; border: 1px solid #cbd5e1; border-right: 4px solid #2563eb; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
   .shift-hdr { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-weight: bold; color: #1e3a8a; }
+  .split-toggle-btn { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; padding: 4px 10px; border-radius: 7px; font-size: 0.8rem; font-weight: bold; cursor: pointer; }
+  .split-toggle-btn.active { background: #7c3aed; color: #fff; border-color: #6d28d9; }
+  .split-part-box { background: #f8fafc; border: 1px dashed #94a3b8; border-radius: 8px; padding: 9px; margin-top: 8px; }
+  .split-part-hdr { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.84rem; font-weight: bold; color: #334155; }
+  .hrs-input { width: 70px !important; padding: 4px 6px !important; text-align: center; font-weight: bold; color: #1e3a8a; }
   .cov-btns { display: flex; flex-wrap: wrap; gap: 6px; }
   .cov-btn { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 11px; font-size: 0.85rem; cursor: pointer; font-weight: bold; color: #334155; }
   .cov-btn.selected { background: #16a34a; color: #fff; border-color: #15803d; }
+  .swap-side { background: #fff; border: 1px solid #99f6e4; border-right: 4px solid #0d9488; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .swap-side h4 { margin: 0 0 8px; color: #0f766e; font-size: 0.92rem; }
   .log-item { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; margin-bottom: 8px; background: #fff; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
   .log-main { font-size: 0.92rem; line-height: 1.5; }
   .log-meta { font-size: 0.78rem; color: #64748b; }
   .badge-type { padding: 2px 7px; border-radius: 5px; font-size: 0.78rem; font-weight: bold; }
   .b-annual { background: #d1fae5; color: #065f46; }
   .b-sick { background: #fee2e2; color: #991b1b; }
+  .b-swap { background: #ccfbf1; color: #0f766e; }
   .log-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
   .btn-edit { background: #f59e0b; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
   .btn-del { background: #ef4444; color: #fff; border: none; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: bold; }
@@ -86,8 +97,8 @@
 <body>
 <div class="container">
   <div class="header">
-    <h1>📅 نظام تنظيم شيفتات وإجازات DMC MCR</h1>
-    <p>متابعة ساعات التغطية التراكمية والإجازات السنوية والمرضية</p>
+    <h1>📅 نظام تنظيم شيفتات وإجازات وتبديلات DMC MCR</h1>
+    <p>متابعة ساعات التغطية التراكمية، تقسيم الشيفتات، والتبديلات الودية</p>
     <button type="button" class="sched-open-btn" onclick="openFullSchedule()">📅 عرض الجدول الأسبوعي الكامل</button>
   </div>
 
@@ -123,14 +134,15 @@
     </div>
   </div>
 
-  <div style="margin-bottom: 14px;">
-    <button id="open-auth-btn" class="btn-primary" onclick="openAuth()">+ تسجيل إجازة جديدة</button>
+  <div class="main-btns">
+    <button type="button" class="btn-primary" onclick="openAuth('create')">+ تسجيل إجازة جديدة</button>
+    <button type="button" class="btn-swap-main" onclick="openAuth('swap')">🔄 تسجيل تبديل شيفت</button>
   </div>
 
   <div id="wa-notify-box" class="wa-notify-box">
     <div id="wa-notify-title" class="wa-notify-title">✅ تم حفظ واعتماد البيانات بنجاح!</div>
     <div class="wa-notify-actions">
-      <button type="button" class="btn-wa-lg" onclick="shareLastSavedWhatsApp()">📲 إرسال إشعار الإجازة على واتساب</button>
+      <button type="button" class="btn-wa-lg" onclick="shareLastSavedWhatsApp()">📲 إرسال إشعار على واتساب</button>
       <button type="button" class="btn-cancel" onclick="closeWaNotify()">إغلاق</button>
     </div>
   </div>
@@ -171,14 +183,74 @@
     <div id="shifts-container"></div>
 
     <div style="display:flex; gap:8px; margin-top:12px;">
-      <button class="btn-ok" style="flex:1; padding:11px;" onclick="saveRecords()">💾 حفظ واعتماد</button>
+      <button class="btn-ok" style="flex:1; padding:11px;" onclick="saveRecords()">💾 حفظ واعتماد الإجازة</button>
+      <button class="btn-cancel" onclick="closeAllForms()">إلغاء</button>
+    </div>
+  </div>
+
+  <div id="swap-box" class="form-box" style="border-color:#0d9488;">
+    <h3 style="margin:0 0 12px; color:#0f766e;">🔄 تسجيل تبديل شيفت (بدون احتساب ساعات أو إجازة)</h3>
+    <div class="field" style="margin-bottom:12px;">
+      <label>نوع التبديل</label>
+      <select id="swap-mode" onchange="toggleSwapMode()">
+        <option value="mutual">🔁 تبديل شيفت قصاد شيفت (مبادلة بين اتنين)</option>
+        <option value="oneway">🤝 تبديل شيفت واحد بدون مقابل (شيل شيفت)</option>
+      </select>
+    </div>
+
+    <div class="swap-side">
+      <h4>1️⃣ الطرف الأول (صاحب الشيفت الأساسي):</h4>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div class="field">
+          <label>المهندس</label>
+          <select id="sw-emp1" onchange="updateSwapShifts(1)"></select>
+        </div>
+        <div class="field">
+          <label>تاريخ الشيفت</label>
+          <input type="date" id="sw-date1" onchange="updateSwapShifts(1)">
+        </div>
+        <div class="field">
+          <label>الشيفت</label>
+          <select id="sw-shift1"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="swap-side" id="swap-side2-mutual">
+      <h4>2️⃣ الطرف الثاني (الشيفت المقابل):</h4>
+      <div class="form-grid" style="margin-bottom:0;">
+        <div class="field">
+          <label>المهندس البديل</label>
+          <select id="sw-emp2" onchange="updateSwapShifts(2)"></select>
+        </div>
+        <div class="field">
+          <label>تاريخ الشيفت المقابل</label>
+          <input type="date" id="sw-date2" onchange="updateSwapShifts(2)">
+        </div>
+        <div class="field">
+          <label>الشيفت المقابل</label>
+          <select id="sw-shift2"></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="swap-side" id="swap-side2-oneway" style="display:none;">
+      <h4>2️⃣ المهندس اللي هيشيل الشيفت مكانه:</h4>
+      <div class="field" style="margin-bottom:0;">
+        <label>المهندس البديل</label>
+        <select id="sw-emp2-one"></select>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="btn-ok" style="flex:1; padding:11px; background:#0d9488;" onclick="saveSwap()">💾 حفظ واعتماد التبديل</button>
       <button class="btn-cancel" onclick="closeAllForms()">إلغاء</button>
     </div>
   </div>
 
   <div class="card">
     <div class="card-hdr">
-      <h2>📜 سجل الإجازات والتغطيات</h2>
+      <h2>📜 سجل الإجازات والتبديلات</h2>
     </div>
     <div id="logs-container"></div>
   </div>
@@ -196,21 +268,21 @@
 <script>
 const DB_URL = "https://" + "dmc-mcr-default-rtdb" + ".firebaseio.com";
 const PASS = "dmcmcr12345";
-const EMPLOYEES = new Array("إسلام", "الشيخ", "شهاب", "صيام", "ماجد");
+const EMPLOYEES = new Array("مهندس شاغر", "الشيخ", "شهاب", "صيام", "ماجد");
 const BASE_HOURS = {
-  "إسلام": 0, "الشيخ": 0, "شهاب": 0, "صيام": 0, "ماجد": 0
+  "مهندس شاغر": 0, "الشيخ": 0, "شهاب": 0, "صيام": 0, "ماجد": 0
 };
 const DAY_NAMES = new Array("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت");
 const DAYS_ORDER = new Array(5, 6, 0, 1, 2, 3, 4);
 
 const SCHEDULE = {
   5: new Array(
-    { id: "dm_fri1", label: "12:00 ص - 8:00 ص", owner: "إسلام", hours: 8 },
+    { id: "dm_fri1", label: "12:00 ص - 8:00 ص", owner: "مهندس شاغر", hours: 8 },
     { id: "dm_fri2", label: "8:00 ص - 8:00 م", owner: "الشيخ", hours: 12 },
-    { id: "dm_fri3", label: "8:00 م - 12:00 ص", owner: "إسلام", hours: 4 }
+    { id: "dm_fri3", label: "8:00 م - 12:00 ص", owner: "مهندس شاغر", hours: 4 }
   ),
   6: new Array(
-    { id: "dm_sat1", label: "12:00 ص - 12:00 م", owner: "إسلام", hours: 12 },
+    { id: "dm_sat1", label: "12:00 ص - 12:00 م", owner: "مهندس شاغر", hours: 12 },
     { id: "dm_sat2", label: "12:00 م - 8:00 م", owner: "شهاب", hours: 8 },
     { id: "dm_sat3", label: "8:00 م - 12:00 ص", owner: "الشيخ", hours: 4 }
   ),
@@ -234,10 +306,10 @@ const SCHEDULE = {
   3: new Array(
     { id: "dm_wed1", label: "12:00 ص - 8:00 ص", owner: "شهاب", hours: 8 },
     { id: "dm_wed2", label: "8:00 ص - 8:00 م", owner: "ماجد", hours: 12 },
-    { id: "dm_wed3", label: "8:00 م - 12:00 ص", owner: "إسلام", hours: 4 }
+    { id: "dm_wed3", label: "8:00 م - 12:00 ص", owner: "مهندس شاغر", hours: 4 }
   ),
   4: new Array(
-    { id: "dm_thu1", label: "12:00 ص - 8:00 ص", owner: "إسلام", hours: 8 },
+    { id: "dm_thu1", label: "12:00 ص - 8:00 ص", owner: "مهندس شاغر", hours: 8 },
     { id: "dm_thu2", label: "8:00 ص - 12:00 ص", owner: "صيام", hours: 16 }
   )
 };
@@ -249,6 +321,19 @@ let lastWhatsAppText = "";
 
 function buildWhatsAppMessage(emp, leaveType, shiftItems, isEdit = false) {
   const pageUrl = window.location.origin + window.location.pathname;
+  if (leaveType === "تبديل") {
+    let msg = `🔄 *إشعار تبديل شيفت - مكان DMC MCR*\n`;
+    msg += `_(تبديل ودي بين الزملاء - بدون احتساب ساعات)_\n\n`;
+    shiftItems.forEach(item => {
+      const lbl = item.shiftLabel || item.label || "";
+      msg += `📅 *${item.dayName || ""} ${formatDisplayDate(item.date)}*\n`;
+      msg += `⏰ *الشيفت:* ${lbl}\n`;
+      msg += `👤 *الأساسي:* م/ ${item.employee} ⬅️ *البديل:* م/ ${item.coverBy}\n\n`;
+    });
+    msg += `🔗 *رابط المتابعة:*\n${pageUrl}`;
+    return msg;
+  }
+
   const titleLine = isEdit
     ? `✏️ *تعديل إجازة - مكان DMC MCR*`
     : `📋 *إشعار تسجيل إجازة - مكان DMC MCR*`;
@@ -266,7 +351,7 @@ function buildWhatsAppMessage(emp, leaveType, shiftItems, isEdit = false) {
 }
 
 function openWhatsAppWithText(text) {
-    const url = "https://" + "wa.me/" + String.fromCharCode(63) + "text=" + encodeURIComponent(text);
+  const url = "https://" + "wa.me/" + String.fromCharCode(63) + "text=" + encodeURIComponent(text);
   window.open(url, "_blank");
 }
 
@@ -311,16 +396,19 @@ function openFullSchedule() {
   let html = "";
   DAYS_ORDER.forEach((dow, idx) => {
     const dayDate = new Date(weekFri.getFullYear(), weekFri.getMonth(), weekFri.getDate() + idx);
+    const dStr = formatDateStr(dayDate);
     const isToday = dow === todayDow;
     const shifts = SCHEDULE[dow] || new Array();
     const lines = shifts.map(sh => {
-      return `<div class="sh-line"><span>⏰ ${sh.label}</span><strong style="color:#16a34a;">م/ ${sh.owner}</strong></div>`;
+      const covRec = Object.values(records).find(r => r && r.date === dStr && r.shiftId === sh.id && r.coverBy);
+      const dispOwn = covRec ? `${covRec.coverBy} <span style="font-size:0.78rem;color:#d97706;">(${covRec.type === "تبديل" ? "تبديل مع" : "بديل"} م/ ${sh.owner})</span>` : sh.owner;
+      return `<div class="sh-line"><span>⏰ ${sh.label}</span><strong style="color:#16a34a;">م/ ${dispOwn}</strong></div>`;
     }).join("");
 
     html += `
       <div class="day-box ${isToday ? "today" : ""}">
         <div class="day-hdr">
-          <span>${DAY_NAMES.at(dow)} (${formatDisplayDate(formatDateStr(dayDate))})</span>
+          <span>${DAY_NAMES.at(dow)} (${formatDisplayDate(dStr)})</span>
           ${isToday ? '<span style="color:#2563eb;font-size:0.8rem;">اليوم</span>' : ""}
         </div>
         ${lines}
@@ -335,11 +423,12 @@ function openFullSchedule() {
 function closeFullSchedule() {
   document.getElementById("sched-modal").style.display = "none";
 }
+
 function getCumulativeHours() {
   const totals = {};
   EMPLOYEES.forEach(e => totals[e] = BASE_HOURS[e] || 0);
   Object.values(records).forEach(r => {
-    if (r && r.coverBy && totals.hasOwnProperty(r.coverBy)) {
+    if (r && r.type !== "تبديل" && r.coverBy && totals.hasOwnProperty(r.coverBy)) {
       totals[r.coverBy] += Number(r.hours || 0);
     }
   });
@@ -347,12 +436,17 @@ function getCumulativeHours() {
 }
 
 function initUI() {
-  const empSel = document.getElementById("emp-select");
-  empSel.innerHTML = EMPLOYEES.map(e => `<option value="${e}">${e}</option>`).join("");
+  const empOptions = EMPLOYEES.map(e => `<option value="${e}">${e}</option>`).join("");
+  document.getElementById("emp-select").innerHTML = empOptions;
+  document.getElementById("sw-emp1").innerHTML = empOptions;
+  document.getElementById("sw-emp2").innerHTML = empOptions;
+  document.getElementById("sw-emp2-one").innerHTML = empOptions;
 
   const todayStr = formatDateStr(new Date());
   document.getElementById("start-date").value = todayStr;
   document.getElementById("end-date").value = todayStr;
+  document.getElementById("sw-date1").value = todayStr;
+  document.getElementById("sw-date2").value = todayStr;
 
   loadData();
 }
@@ -382,38 +476,40 @@ function updateYearDropdown() {
   sel.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join("");
   if (years.has(curVal)) sel.value = curVal;
 }
+
 function renderAll() {
   const selYear = document.getElementById("year-select").value || String(new Date().getFullYear());
   const totals = getCumulativeHours();
 
-  const annualDates = {};
-  const sickDates = {};
-  EMPLOYEES.forEach(e => { annualDates[e] = new Array(); sickDates[e] = new Array(); });
+  const annualSets = {};
+  const sickSets = {};
+  EMPLOYEES.forEach(e => { annualSets[e] = new Set(); sickSets[e] = new Set(); });
 
   const allList = Object.entries(records).map(entry => ({ key: entry.at(0), ...entry.at(1) }));
   allList.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
 
   allList.forEach(r => {
-    if (!r.date || !r.employee) return;
+    if (!r.date || !r.employee || r.type === "تبديل") return;
     if (r.date.startsWith(selYear)) {
       if (r.type === "مرضي") {
-        if (sickDates[r.employee]) sickDates[r.employee].push(r.date);
+        if (sickSets[r.employee]) sickSets[r.employee].add(r.date);
       } else {
-        if (annualDates[r.employee]) annualDates[r.employee].push(r.date);
+        if (annualSets[r.employee]) annualSets[r.employee].add(r.date);
       }
     }
   });
 
-  const ranked = EMPLOYEES.slice().sort((a, b) => totals[a] - totals[b]);
-  const minHrs = totals[ranked.at(0)];
-  const nextGroup = ranked.filter(e => totals[e] === minHrs);
+  const activeCandidates = EMPLOYEES.filter(e => e !== "مهندس شاغر").sort((a, b) => totals[a] - totals[b]);
+  const minHrs = totals[activeCandidates.at(0)];
+  const nextGroup = activeCandidates.filter(e => totals[e] === minHrs);
   document.getElementById("next-person").innerText = nextGroup.join(" / ");
   document.getElementById("next-person-sub").innerText = `الرصيد الحالي: ${minHrs} ساعة (الأقل في الفريق)`;
 
+  const ranked = EMPLOYEES.slice().sort((a, b) => totals[a] - totals[b]);
   const tbody = document.getElementById("summary-body");
   tbody.innerHTML = ranked.map((emp, idx) => {
-    const aList = annualDates[emp].sort();
-    const sList = sickDates[emp].sort();
+    const aList = Array.from(annualSets[emp]).sort();
+    const sList = Array.from(sickSets[emp]).sort();
     const aTags = aList.map(d => `<span class="date-tag date-annual">${formatDisplayDate(d)}</span>`).join("");
     const sTags = sList.map(d => `<span class="date-tag date-sick">${formatDisplayDate(d)}</span>`).join("");
 
@@ -437,25 +533,29 @@ function renderAll() {
   const todayStr = formatDateStr(new Date());
   const logsDiv = document.getElementById("logs-container");
   if (allList.length === 0) {
-    logsDiv.innerHTML = `<p style="text-align:center;color:#64748b;">لا توجد إجازات مسجلة حتى الآن.</p>`;
+    logsDiv.innerHTML = `<p style="text-align:center;color:#64748b;">لا توجد إجازات أو تبديلات مسجلة حتى الآن.</p>`;
     return;
   }
 
   logsDiv.innerHTML = allList.map(r => {
     const isEditable = r.date >= todayStr;
-    const typeClass = r.type === "مرضي" ? "b-sick" : "b-annual";
+    const isSwap = r.type === "تبديل";
+    const typeClass = isSwap ? "b-swap" : (r.type === "مرضي" ? "b-sick" : "b-annual");
+    const hrsNote = isSwap ? `(تبديل بدون ساعات)` : `(${r.hours} ساعات)`;
+    const editBtn = (!isSwap && isEditable) ? `<button class="btn-edit" onclick="requestEdit('${r.key}')">✏️ تعديل</button>` : "";
+
     return `
       <div class="log-item">
         <div class="log-main">
           <span class="badge-type ${typeClass}">${r.type || "سنوي"}</span>
           <strong>${r.employee}</strong> — يوم ${r.dayName || ""} (${formatDisplayDate(r.date)})<br>
-          الشيفت: <b>${r.shiftLabel}</b> (${r.hours} ساعات) | البديل: <strong style="color:#16a34a;">${r.coverBy}</strong>
-          <div class="log-meta">تم التسجيل بواسطة: ${r.createdBy || r.employee} • ${r.timestamp || ""}</div>
+          الشيفت: <b>${r.shiftLabel}</b> ${hrsNote} | البديل: <strong style="color:#16a34a;">${r.coverBy}</strong>
+          <div class="log-meta">${r.note ? r.note + " • " : ""}تم التسجيل بواسطة: ${r.createdBy || r.employee} • ${r.timestamp || ""}</div>
         </div>
         <div class="log-actions">
           <button class="btn-wa" onclick="shareRecordWhatsApp('${r.key}')">📲 واتساب</button>
           ${isEditable ? `
-            <button class="btn-edit" onclick="requestEdit('${r.key}')">✏️ تعديل</button>
+            ${editBtn}
             <button class="btn-del" onclick="requestDelete('${r.key}')">🗑️ حذف</button>
           ` : `<span class="locked-tag">🔒 مؤكدة</span>`}
         </div>
@@ -464,12 +564,12 @@ function renderAll() {
   }).join("");
 }
 
-function openAuth() {
-  pendingAction = { type: "create" };
+function openAuth(mode) {
+  pendingAction = { type: mode || "create" };
   editingKey = null;
   closeWaNotify();
+  closeAllForms();
   document.getElementById("auth-box").style.display = "block";
-  document.getElementById("form-box").style.display = "none";
   document.getElementById("pass-input").value = "";
   document.getElementById("pass-input").focus();
 }
@@ -477,16 +577,16 @@ function openAuth() {
 function requestEdit(key) {
   pendingAction = { type: "edit", key };
   closeWaNotify();
+  closeAllForms();
   document.getElementById("auth-box").style.display = "block";
-  document.getElementById("form-box").style.display = "none";
   document.getElementById("pass-input").value = "";
   document.getElementById("pass-input").focus();
 }
 
 function requestDelete(key) {
   pendingAction = { type: "delete", key };
+  closeAllForms();
   document.getElementById("auth-box").style.display = "block";
-  document.getElementById("form-box").style.display = "none";
   document.getElementById("pass-input").value = "";
   document.getElementById("pass-input").focus();
 }
@@ -505,6 +605,13 @@ function checkPass() {
     document.getElementById("end-date").disabled = false;
     document.getElementById("form-box").style.display = "block";
     findEmpShifts();
+  } else if (pendingAction.type === "swap") {
+    document.getElementById("swap-box").style.display = "block";
+    if (EMPLOYEES.length > 1) document.getElementById("sw-emp2").selectedIndex = 1;
+    if (EMPLOYEES.length > 1) document.getElementById("sw-emp2-one").selectedIndex = 1;
+    toggleSwapMode();
+    updateSwapShifts(1);
+    updateSwapShifts(2);
   } else if (pendingAction.type === "edit") {
     const rec = records[pendingAction.key];
     if (!rec) return;
@@ -516,9 +623,9 @@ function checkPass() {
     document.getElementById("end-date").value = rec.date;
     document.getElementById("end-date").disabled = true;
     document.getElementById("form-box").style.display = "block";
-    findEmpShifts(rec.coverBy);
+    findEmpShifts(rec.coverBy, rec.hours);
   } else if (pendingAction.type === "delete") {
-    if (confirm("هل أنت متأكد من حذف هذه الإجازة نهائياً؟")) {
+    if (confirm("هل أنت متأكد من حذف هذا السجل نهائياً؟")) {
       fetch(`${DB_URL}/leaves/${pendingAction.key}.json`, { method: "DELETE" })
         .then(() => loadData());
     }
@@ -528,6 +635,7 @@ function checkPass() {
 function closeAllForms() {
   document.getElementById("auth-box").style.display = "none";
   document.getElementById("form-box").style.display = "none";
+  document.getElementById("swap-box").style.display = "none";
   editingKey = null;
 }
 
@@ -536,7 +644,8 @@ function syncEndDate() {
   const e = document.getElementById("end-date").value;
   if (!e || e < s) document.getElementById("end-date").value = s;
 }
-function findEmpShifts(preselectedCover) {
+
+function findEmpShifts(preselectedCover, preselectedHours) {
   const emp = document.getElementById("emp-select").value;
   const sStr = document.getElementById("start-date").value;
   const eStr = document.getElementById("end-date").value;
@@ -587,37 +696,240 @@ function findEmpShifts(preselectedCover) {
     return;
   }
 
-  const candidates = EMPLOYEES.filter(e => e !== emp).sort((a, b) => totals[a] - totals[b]);
+  const candidates = EMPLOYEES.filter(e => e !== emp && e !== "مهندس شاغر").sort((a, b) => totals[a] - totals[b]);
 
   container.innerHTML = matchedShifts.map(item => {
-    const defaultCov = preselectedCover && candidates.includes(preselectedCover) ? preselectedCover : candidates.at(0);
-    selectedCovers[item.uid] = { ...item, coverBy: defaultCov };
+    const defaultCov1 = preselectedCover && candidates.includes(preselectedCover) ? preselectedCover : candidates.at(0);
+    const defaultCov2 = candidates.length > 1 ? candidates.at(1) : candidates.at(0);
+    const half1 = Math.floor(item.hours / 2);
+    const half2 = item.hours - half1;
+    const singleHrs = preselectedHours ? Number(preselectedHours) : item.hours;
 
-    const btnsHtml = candidates.map(c => `
-      <button type="button" class="cov-btn ${c === defaultCov ? 'selected' : ''}"
-        onclick="selectCover('${item.uid}', '${c}', this)">
+    selectedCovers[item.uid] = {
+      ...item,
+      isSplit: false,
+      coverBy: defaultCov1,
+      singleHours: singleHrs,
+      cover1: defaultCov1,
+      hours1: half1,
+      cover2: defaultCov2,
+      hours2: half2
+    };
+
+    const makeBtns = (partNum, activeEmp) => candidates.map(c => `
+      <button type="button" class="cov-btn ${c === activeEmp ? 'selected' : ''}"
+        onclick="selectPartCover('${item.uid}', ${partNum}, '${c}', this)">
         ${c} (${totals[c]} س)
       </button>
     `).join("");
 
+    const splitBtnHtml = !editingKey
+      ? `<button type="button" class="split-toggle-btn" id="split-btn-${item.uid}" onclick="toggleShiftSplit('${item.uid}')">✂️ تقسيم الشيفت على بديلين</button>`
+      : "";
+
+    const editHrsHtml = editingKey
+      ? `<div style="margin-bottom:8px;font-size:0.85rem;">عدد الساعات: <input type="number" step="0.5" min="0.5" max="24" class="hrs-input" value="${singleHrs}" onchange="updateSingleHours('${item.uid}', this.value)"> ساعة</div>`
+      : "";
+
     return `
       <div class="shift-card">
         <div class="shift-hdr">
-          <span>📌 ${item.dayName} ${formatDisplayDate(item.date)} — ${item.label}</span>
-          <span>(${item.hours} ساعات)</span>
+          <span>📌 ${item.dayName} ${formatDisplayDate(item.date)} — ${item.label} (${item.hours} س)</span>
+          ${splitBtnHtml}
         </div>
-        <div style="font-size:0.82rem;color:#475569;margin-bottom:6px;">اختر الموظف البديل (مرتبين من الأقل ساعات للأكثر):</div>
-        <div class="cov-btns" id="btns-${item.uid}">${btnsHtml}</div>
+        <div id="single-mode-${item.uid}">
+          ${editHrsHtml}
+          <div style="font-size:0.82rem;color:#475569;margin-bottom:6px;">اختر الموظف البديل (مرتبين من الأقل ساعات للأكثر):</div>
+          <div class="cov-btns" id="btns-0-${item.uid}">${makeBtns(0, defaultCov1)}</div>
+        </div>
+        <div id="split-mode-${item.uid}" style="display:none;">
+          <div class="split-part-box">
+            <div class="split-part-hdr">
+              <span>🔹 البديل الأول (النصف الأول):</span>
+              <span>الساعات: <input type="number" step="0.5" min="0.5" max="${item.hours - 0.5}" class="hrs-input" id="h1-${item.uid}" value="${half1}" onchange="updateSplitHours('${item.uid}', 1, this.value)"> س</span>
+            </div>
+            <div class="cov-btns" id="btns-1-${item.uid}">${makeBtns(1, defaultCov1)}</div>
+          </div>
+          <div class="split-part-box">
+            <div class="split-part-hdr">
+              <span>🔸 البديل الثاني (النصف الثاني):</span>
+              <span>الساعات: <input type="number" step="0.5" min="0.5" max="${item.hours - 0.5}" class="hrs-input" id="h2-${item.uid}" value="${half2}" onchange="updateSplitHours('${item.uid}', 2, this.value)"> س</span>
+            </div>
+            <div class="cov-btns" id="btns-2-${item.uid}">${makeBtns(2, defaultCov2)}</div>
+          </div>
+        </div>
       </div>
     `;
   }).join("");
 }
 
-function selectCover(uid, empName, btnEl) {
-  if (selectedCovers[uid]) selectedCovers[uid].coverBy = empName;
-  const parent = document.getElementById(`btns-${uid}`);
+function toggleShiftSplit(uid) {
+  const obj = selectedCovers[uid];
+  if (!obj) return;
+  obj.isSplit = !obj.isSplit;
+  document.getElementById(`single-mode-${uid}`).style.display = obj.isSplit ? "none" : "block";
+  document.getElementById(`split-mode-${uid}`).style.display = obj.isSplit ? "block" : "none";
+  const btn = document.getElementById(`split-btn-${uid}`);
+  if (obj.isSplit) {
+    btn.classList.add("active");
+    btn.innerText = "↩️ إلغاء التقسيم (بديل واحد)";
+  } else {
+    btn.classList.remove("active");
+    btn.innerText = "✂️ تقسيم الشيفت على بديلين";
+  }
+}
+
+function selectPartCover(uid, partNum, empName, btnEl) {
+  const obj = selectedCovers[uid];
+  if (!obj) return;
+  if (partNum === 0) obj.coverBy = empName;
+  if (partNum === 1) obj.cover1 = empName;
+  if (partNum === 2) obj.cover2 = empName;
+  const parent = document.getElementById(`btns-${partNum}-${uid}`);
   parent.querySelectorAll(".cov-btn").forEach(b => b.classList.remove("selected"));
   btnEl.classList.add("selected");
+}
+
+function updateSingleHours(uid, val) {
+  if (selectedCovers[uid]) selectedCovers[uid].singleHours = Number(val) || 0;
+}
+
+function updateSplitHours(uid, partNum, val) {
+  const obj = selectedCovers[uid];
+  if (!obj) return;
+  const num = Math.max(0.5, Math.min(obj.hours - 0.5, Number(val) || 0));
+  if (partNum === 1) {
+    obj.hours1 = num;
+    obj.hours2 = Number((obj.hours - num).toFixed(2));
+    document.getElementById(`h1-${uid}`).value = obj.hours1;
+    document.getElementById(`h2-${uid}`).value = obj.hours2;
+  } else {
+    obj.hours2 = num;
+    obj.hours1 = Number((obj.hours - num).toFixed(2));
+    document.getElementById(`h2-${uid}`).value = obj.hours2;
+    document.getElementById(`h1-${uid}`).value = obj.hours1;
+  }
+}
+
+function toggleSwapMode() {
+  const mode = document.getElementById("swap-mode").value;
+  document.getElementById("swap-side2-mutual").style.display = mode === "mutual" ? "block" : "none";
+  document.getElementById("swap-side2-oneway").style.display = mode === "oneway" ? "block" : "none";
+}
+
+function updateSwapShifts(sideNum) {
+  const emp = document.getElementById(`sw-emp${sideNum}`).value;
+  const dStr = document.getElementById(`sw-date${sideNum}`).value;
+  const sel = document.getElementById(`sw-shift${sideNum}`);
+  if (!dStr) {
+    sel.innerHTML = `<option value="">اختر التاريخ أولاً</option>`;
+    return;
+  }
+  const dt = parseDateStr(dStr);
+  const dayShifts = SCHEDULE[dt.getDay()] || new Array();
+  const matched = dayShifts.filter(sh => sh.owner === emp);
+
+  if (matched.length === 0) {
+    sel.innerHTML = `<option value="">لا يوجد شيفت لـ ${emp} في هذا اليوم</option>`;
+  } else {
+    sel.innerHTML = matched.map(sh => `<option value="${sh.id}">${sh.label}</option>`).join("");
+  }
+}
+
+function saveSwap() {
+  const mode = document.getElementById("swap-mode").value;
+  const emp1 = document.getElementById("sw-emp1").value;
+  const dStr1 = document.getElementById("sw-date1").value;
+  const shId1 = document.getElementById("sw-shift1").value;
+
+  if (!dStr1 || !shId1) {
+    alert("⚠️ تأكد من اختيار تاريخ وشيفت صحيحين للطرف الأول.");
+    return;
+  }
+
+  const dt1 = parseDateStr(dStr1);
+  const sh1 = (SCHEDULE[dt1.getDay()] || new Array()).find(s => s.id === shId1);
+  const nowStr = new Date().toLocaleString("ar-EG");
+  const payloads = new Array();
+
+  if (mode === "mutual") {
+    const emp2 = document.getElementById("sw-emp2").value;
+    const dStr2 = document.getElementById("sw-date2").value;
+    const shId2 = document.getElementById("sw-shift2").value;
+
+    if (emp1 === emp2) {
+      alert("⚠️ لا يمكن التبديل مع نفس المهندس!");
+      return;
+    }
+    if (!dStr2 || !shId2) {
+      alert("⚠️ تأكد من اختيار تاريخ وشيفت صحيحين للطرف الثاني.");
+      return;
+    }
+    const dt2 = parseDateStr(dStr2);
+    const sh2 = (SCHEDULE[dt2.getDay()] || new Array()).find(s => s.id === shId2);
+
+    payloads.push({
+      employee: emp1,
+      type: "تبديل",
+      date: dStr1,
+      dayName: DAY_NAMES.at(dt1.getDay()),
+      shiftId: sh1.id,
+      shiftLabel: sh1.label,
+      hours: 0,
+      coverBy: emp2,
+      note: `تبديل قصاد شيفت ${formatDisplayDate(dStr2)}`,
+      createdBy: `${emp1} / ${emp2}`,
+      timestamp: nowStr
+    });
+    payloads.push({
+      employee: emp2,
+      type: "تبديل",
+      date: dStr2,
+      dayName: DAY_NAMES.at(dt2.getDay()),
+      shiftId: sh2.id,
+      shiftLabel: sh2.label,
+      hours: 0,
+      coverBy: emp1,
+      note: `تبديل قصاد شيفت ${formatDisplayDate(dStr1)}`,
+      createdBy: `${emp1} / ${emp2}`,
+      timestamp: nowStr
+    });
+  } else {
+    const emp2 = document.getElementById("sw-emp2-one").value;
+    if (emp1 === emp2) {
+      alert("⚠️ لا يمكن التبديل مع نفس المهندس!");
+      return;
+    }
+    payloads.push({
+      employee: emp1,
+      type: "تبديل",
+      date: dStr1,
+      dayName: DAY_NAMES.at(dt1.getDay()),
+      shiftId: sh1.id,
+      shiftLabel: sh1.label,
+      hours: 0,
+      coverBy: emp2,
+      note: `تبديل بدون مقابل`,
+      createdBy: `${emp1} / ${emp2}`,
+      timestamp: nowStr
+    });
+  }
+
+  const promises = payloads.map(p =>
+    fetch(`${DB_URL}/leaves.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(p)
+    })
+  );
+
+  Promise.all(promises).then(() => {
+    lastWhatsAppText = buildWhatsAppMessage(emp1, "تبديل", payloads, false);
+    document.getElementById("wa-notify-title").innerText = `✅ تم تسجيل التبديل بنجاح (بدون احتساب ساعات)!`;
+    document.getElementById("wa-notify-box").style.display = "block";
+    closeAllForms();
+    loadData();
+  });
 }
 
 function saveRecords() {
@@ -640,7 +952,7 @@ function saveRecords() {
       dayName: item.dayName,
       shiftId: item.shiftId,
       shiftLabel: item.label,
-      hours: item.hours,
+      hours: item.singleHours,
       coverBy: item.coverBy,
       createdBy: emp,
       timestamp: `تعديل: ${nowStr}`
@@ -657,29 +969,60 @@ function saveRecords() {
       loadData();
     });
   } else {
-    const promises = items.map(item => {
-      const payload = {
-        employee: emp,
-        type: leaveType,
-        date: item.date,
-        dayName: item.dayName,
-        shiftId: item.shiftId,
-        shiftLabel: item.label,
-        hours: item.hours,
-        coverBy: item.coverBy,
-        createdBy: emp,
-        timestamp: nowStr
-      };
-      return fetch(`${DB_URL}/leaves.json`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+    const payloads = new Array();
+    items.forEach(item => {
+      if (item.isSplit) {
+        payloads.push({
+          employee: emp,
+          type: leaveType,
+          date: item.date,
+          dayName: item.dayName,
+          shiftId: item.shiftId,
+          shiftLabel: `${item.label} (النصف الأول)`,
+          hours: item.hours1,
+          coverBy: item.cover1,
+          createdBy: emp,
+          timestamp: nowStr
+        });
+        payloads.push({
+          employee: emp,
+          type: leaveType,
+          date: item.date,
+          dayName: item.dayName,
+          shiftId: item.shiftId,
+          shiftLabel: `${item.label} (النصف الثاني)`,
+          hours: item.hours2,
+          coverBy: item.cover2,
+          createdBy: emp,
+          timestamp: nowStr
+        });
+      } else {
+        payloads.push({
+          employee: emp,
+          type: leaveType,
+          date: item.date,
+          dayName: item.dayName,
+          shiftId: item.shiftId,
+          shiftLabel: item.label,
+          hours: item.hours,
+          coverBy: item.coverBy,
+          createdBy: emp,
+          timestamp: nowStr
+        });
+      }
     });
 
+    const promises = payloads.map(p =>
+      fetch(`${DB_URL}/leaves.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(p)
+      })
+    );
+
     Promise.all(promises).then(() => {
-      lastWhatsAppText = buildWhatsAppMessage(emp, leaveType, items, false);
-      document.getElementById("wa-notify-title").innerText = `✅ تم تسجيل إجازة م/ ${emp} (${items.length} شيفت) بنجاح!`;
+      lastWhatsAppText = buildWhatsAppMessage(emp, leaveType, payloads, false);
+      document.getElementById("wa-notify-title").innerText = `✅ تم تسجيل إجازة م/ ${emp} بنجاح!`;
       document.getElementById("wa-notify-box").style.display = "block";
       closeAllForms();
       loadData();
@@ -691,4 +1034,5 @@ initUI();
 </script>
 </body>
 </html>
+
 
